@@ -536,6 +536,7 @@ leitura escrita na própria figura:
 | `D7_ml_como_foi_feito.png` | o tópico de ML: da janela ao alarme e como o modelo é testado |
 | `D8_mapper_como_funciona.png` | o Mapper passo a passo: lente, cobertura, grupos e grafo |
 | `D9_mapper_chb01.png` | o Mapper nas 40 h do chb01: o grafo segue o estado, não a crise |
+| `D10_ml_por_que_falha.png` | tópico de ML: modelos mais flexíveis decoram o treino; a curva de aprendizado é quase plana |
 
 ![como ler](resultados/didaticas/D1_como_ler_diagrama.png)
 ![expectativa e realidade](resultados/didaticas/D2_expectativa_realidade.png)

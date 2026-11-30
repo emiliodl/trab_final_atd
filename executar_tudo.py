@@ -25,9 +25,9 @@ ETAPAS_MULTI = [
     "10_multipaciente_extrair.py",
     "11_multipaciente_analise.py",
     "12_avaliacao_supervisionada.py",
-    "13_figuras_didaticas.py",
     "14_multicanal.py",
     "15_ml_por_que_falha.py",
+    "13_figuras_didaticas.py",   # por último: a D10 lê as tabelas do script 15
 ]
 
 

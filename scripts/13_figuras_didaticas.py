@@ -495,9 +495,9 @@ def caixa(ax, x, y, w, h, titulo, texto="", cor=None, fs=13):
                                 edgecolor=EIXO, linewidth=1.2, zorder=1))
     ax.text(x + w / 2, y + h - 0.16, titulo, ha="center", va="top", fontsize=fs + 1.5, fontweight="bold", color=TINTA,
             zorder=3)
-    if texto:
-        ax.text(x + w / 2, y + 0.14, texto, ha="center", va="bottom", fontsize=fs, color=TINTA, zorder=3,
-                linespacing=1.3)
+    if texto:                                   # o texto fica logo abaixo do título, não no rodapé da caixa
+        ax.text(x + w / 2, y + h - 0.68, texto, ha="center", va="top", fontsize=fs, color=TINTA, zorder=3,
+                linespacing=1.35)
 
 
 def seta(ax, x0, x1, y):
@@ -542,35 +542,49 @@ def d7_ml():
     seta(ax, 6.42, 6.85, yb + hb / 2)
     numeros = (f"persistência máx.  {d['h1_pers_max']:.2f}\npersistência total  {d['h1_pers_total']:.2f}\n"
                f"nº de barras  {d['h1_n']}\nentropia  {d['h1_entropia']:.2f}\npaisagens λ1, λ2, λ3 …").replace(".", ",")
-    caixa(ax, 6.9, yb, 3.0, hb, "15 números da janela", numeros, cor="#e6effb", fs=12.5)
+    caixa(ax, 6.9, yb, 3.0, hb, "15 features de $H_1$", numeros, cor="#e6effb", fs=12.5)
     seta(ax, 9.97, 10.4, yb + hb / 2)
-    caixa(ax, 10.45, yb, 2.55, hb, "Classificador", "regressão logística\nhiperparâmetros fixos\n(sem ajuste no teste)", fs=12.5)
+    caixa(ax, 10.45, yb, 2.55, hb, "Classificador", "padronização +\nregressão logística\nhiperparâmetros fixos\n"
+          "(sem ajuste no teste)", fs=12.5)
     seta(ax, 13.07, 13.5, yb + hb / 2)
-    caixa(ax, 13.55, yb, 2.3, hb, "Escore de crise", "de 0 a 1\nacima do limiar:\nalarme", cor="#fbe3d8", fs=12.5)
+    caixa(ax, 13.55, yb, 2.3, hb, "Score de crise", "de 0 a 1\nacima do limiar:\nalarme", cor="#fbe3d8", fs=12.5)
 
     # --- linha de baixo, à esquerda: como o modelo é testado
-    ax.text(0.15, 3.35, "2  Como o modelo é testado: em um paciente que ele nunca viu", fontsize=17, fontweight="bold",
+    ax.text(0.15, 3.35, "2  Teste em um paciente que o modelo nunca viu", fontsize=17, fontweight="bold",
             color=TINTA, va="top")
-    larg, y0 = 1.05, 1.55
+    larg, y0 = 0.88, 1.55
     for k, q in enumerate(pacs):
         teste = k == len(pacs) - 1
-        ax.add_patch(FancyBboxPatch((0.25 + k * (larg + 0.12), y0), larg, 0.95, boxstyle="round,pad=0.02,rounding_size=0.1",
+        xk = 0.25 + k * (larg + 0.1)
+        ax.add_patch(FancyBboxPatch((xk, y0), larg, 0.95, boxstyle="round,pad=0.02,rounding_size=0.1",
                                     facecolor=LARANJA if teste else AZUL, alpha=0.9 if teste else 0.55, edgecolor="none"))
-        ax.text(0.25 + k * (larg + 0.12) + larg / 2, y0 + 0.62, q, ha="center", va="center", fontsize=13,
-                fontweight="bold", color="white")
-        ax.text(0.25 + k * (larg + 0.12) + larg / 2, y0 + 0.28, "teste" if teste else "treino", ha="center", va="center",
-                fontsize=12, color="white")
-    fim = 0.25 + len(pacs) * (larg + 0.12)
-    ax.text(0.25, y0 - 0.2, f"Treina em {len(pacs) - 1} pacientes, testa no que ficou de fora, e repete até todos terem sido o teste.\n"
-            "O limiar do alarme é escolhido só com os dados de treino.", fontsize=13, color=TINTA, va="top", linespacing=1.35)
+        ax.text(xk + larg / 2, y0 + 0.62, q, ha="center", va="center", fontsize=12.5, fontweight="bold", color="white")
+        ax.text(xk + larg / 2, y0 + 0.28, "teste" if teste else "treino", ha="center", va="center", fontsize=12,
+                color="white")
+    ax.text(0.25, y0 - 0.22, f"Treina em {len(pacs) - 1} pacientes, testa no que ficou de fora\n"
+            "e repete até todos terem sido o teste. O limiar do\nalarme é escolhido só com os dados de treino.",
+            fontsize=13, color=TINTA, va="top", linespacing=1.35)
 
-    # --- linha de baixo, à direita: o que se mede e com o que se compara
-    xd = max(fim + 0.5, 9.0)
-    caixa(ax, xd, 0.25, 3.25, 2.25, "O que se mede", "por crise: detectada ou não,\ne com quanto atraso\n"
-          "por hora: alarmes falsos\npor janela: AUROC e AUPRC", fs=12.5)
-    caixa(ax, xd + 3.45, 0.25, 16 - 0.15 - (xd + 3.45), 2.25, "Com o que se compara", "12 descritores clássicos,\n"
-          "sem topologia: amplitude,\npotência por banda,\nHjorth, cruzamentos por zero", fs=12.5)
-    fig.suptitle(f"Tópico de Machine Learning: os descritores de $H_1$ como entrada de um classificador "
+    # --- linha de baixo, à direita: os conjuntos de features e o que se mede
+    xk0, wk, yk, hk = 7.45, 5.45, 0.25, 2.75
+    ax.text(xk0, 3.35, "3  Mesmo modelo, quatro conjuntos de features", fontsize=17, fontweight="bold", color=TINTA,
+            va="top")
+    ax.add_patch(FancyBboxPatch((xk0, yk), wk, hk, boxstyle="round,pad=0.02,rounding_size=0.12", facecolor="#f0efec",
+                                edgecolor=EIXO, linewidth=1.2, zorder=1))
+    kits = [("Só topologia", "15 de $H_1$", LARANJA),
+            ("Clássico sem amplitude", "9 de forma", AZUL),
+            ("Clássico com amplitude", "9 de forma + 3 de amplitude", TINTA_2),
+            ("Topologia + clássico", "15 + 12 = 27", TINTA)]
+    for i, (nome, conteudo, cor) in enumerate(kits):
+        yy = yk + hk - 0.4 - i * 0.48
+        ax.text(xk0 + 0.2, yy, nome, ha="left", va="center", fontsize=13.5, fontweight="bold", color=cor, zorder=3)
+        ax.text(xk0 + 2.75, yy, conteudo, ha="left", va="center", fontsize=13, color=TINTA, zorder=3)
+    ax.text(xk0 + 0.2, yk + 0.15, "forma: potência por banda, Hjorth, cruzamentos por zero…\n"
+            "amplitude: variância, comprimento de linha, potência total",
+            ha="left", va="bottom", fontsize=11.5, color=TINTA_2, zorder=3, linespacing=1.35)
+    caixa(ax, xk0 + wk + 0.2, yk, 16 - 0.15 - (xk0 + wk + 0.2), hk, "O que se mede",
+          "por crise: detectada?\nCom quanto atraso?\n\npor hora:\nalarmes falsos\n\npor janela:\nAUROC e AUPRC", fs=12.5)
+    fig.suptitle(f"Tópico de Machine Learning: as features de cada janela como entrada de um classificador "
                  f"({len(pacs)} pacientes, {n_cr} crises)")
     estilo.salvar(fig, DIR / "D7_ml_como_foi_feito.png")
 

@@ -537,6 +537,7 @@ leitura escrita na própria figura:
 | `D8_mapper_como_funciona.png` | o Mapper passo a passo: lente, cobertura, grupos e grafo |
 | `D9_mapper_chb01.png` | o Mapper nas 40 h do chb01: o grafo segue o estado, não a crise |
 | `D10_ml_por_que_falha.png` | tópico de ML: modelos mais flexíveis decoram o treino; a curva de aprendizado é quase plana |
+| `D11_canais_eeg.png` | os eletrodos (sistema 10-20) e os 21 canais bipolares; o FP1-F7 em destaque |
 
 ![como ler](resultados/didaticas/D1_como_ler_diagrama.png)
 ![expectativa e realidade](resultados/didaticas/D2_expectativa_realidade.png)

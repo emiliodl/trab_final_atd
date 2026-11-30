@@ -10,6 +10,7 @@
   D8_mapper_como_funciona.png   tópico Mapper: lente, cobertura, agrupamento e grafo
   D9_mapper_chb01.png           o Mapper nas 40 h do chb01: o grafo segue o estado, não a crise
   D10_ml_por_que_falha.png      tópico de ML: modelos mais flexíveis e curva de aprendizado (tabelas do script 15)
+  D11_canais_eeg.png            os eletrodos (sistema 10-20) e os 21 canais bipolares; o FP1-F7 em destaque
 
 D1 a D3 usam sinais sintéticos e o estudo de caso (chb01, 7 gravações). D4 a D6 leem as
 tabelas dos scripts 11 e 12 (todas as gravações dos três pacientes).
@@ -575,6 +576,89 @@ def d7_ml():
 
 
 # ---------------------------------------------------------------------------
+# D11: os canais do EEG (sistema 10-20, montagem bipolar)
+# ---------------------------------------------------------------------------
+
+# posições aproximadas no plano (cabeça vista de cima, nariz para cima, raio 1)
+ELETRODOS = {
+    "FP1": (-0.31, 0.95), "FP2": (0.31, 0.95), "F7": (-0.81, 0.59), "F8": (0.81, 0.59),
+    "F3": (-0.40, 0.50), "F4": (0.40, 0.50), "FZ": (0.0, 0.42), "T7": (-1.0, 0.0), "T8": (1.0, 0.0),
+    "C3": (-0.50, 0.0), "C4": (0.50, 0.0), "CZ": (0.0, 0.0), "P7": (-0.81, -0.59), "P8": (0.81, -0.59),
+    "P3": (-0.40, -0.50), "P4": (0.40, -0.50), "PZ": (0.0, -0.42), "O1": (-0.31, -0.95), "O2": (0.31, -0.95),
+    "FT9": (-1.13, 0.30), "FT10": (1.13, 0.30),
+}
+# os 21 canais bipolares distintos (os mesmos de dados.nomes_canais, sem o T8-P8 repetido e o P7-T7)
+CANAIS_21 = ["FP1-F7", "F7-T7", "T7-P7", "P7-O1", "FP1-F3", "F3-C3", "C3-P3", "P3-O1", "FP2-F4", "F4-C4", "C4-P4",
+             "P4-O2", "FP2-F8", "F8-T8", "T8-P8", "P8-O2", "FZ-CZ", "CZ-PZ", "T7-FT9", "FT9-FT10", "FT10-T8"]
+
+
+def d11_canais():
+    fig = plt.figure(figsize=TAM, constrained_layout=True)
+    gs = fig.add_gridspec(1, 2, width_ratios=[1.1, 1])
+    ax = fig.add_subplot(gs[0])
+    ax.set_aspect("equal")
+    ax.axis("off")
+    # cabeça, nariz e orelhas
+    ax.add_patch(Circle((0, 0), 1.0, facecolor="#f0efec", edgecolor=EIXO, lw=2, zorder=0))
+    ax.add_patch(Polygon([(-0.12, 0.99), (0, 1.13), (0.12, 0.99)], closed=True, facecolor="#f0efec", edgecolor=EIXO,
+                         lw=2, zorder=0))
+    for lado in (-1, 1):
+        ax.add_patch(FancyBboxPatch((lado * 1.02 - 0.05, -0.17), 0.10, 0.34, boxstyle="round,pad=0.02,rounding_size=0.05",
+                                    facecolor="#f0efec", edgecolor=EIXO, lw=2, zorder=0))
+    # canais: uma linha entre dois eletrodos
+    for canal in CANAIS_21:
+        a, b = canal.split("-")
+        (x0, y0), (x1, y1) = ELETRODOS[a], ELETRODOS[b]
+        destaque = canal == cfg.CANAL
+        if canal == "FT9-FT10":                     # atravessa a cabeça: tracejado, para não cobrir o resto
+            ax.plot([x0, x1], [y0, y1], color=AZUL, lw=2.2, ls=(0, (2, 2)), alpha=0.55, zorder=1)
+            continue
+        ax.plot([x0, x1], [y0, y1], color=LARANJA if destaque else AZUL, lw=6 if destaque else 2.6,
+                alpha=1 if destaque else 0.7, zorder=2 if destaque else 1, solid_capstyle="round")
+    for nome, (x, y) in ELETRODOS.items():
+        usado = nome in ("FP1", "F7")
+        ax.add_patch(Circle((x, y), 0.085, facecolor=LARANJA if usado else "white",
+                            edgecolor=LARANJA if usado else TINTA_2, lw=1.6, zorder=3))
+        ax.text(x, y, nome.replace("FP", "Fp").replace("Z", "z"), ha="center", va="center", fontsize=9.5,
+                fontweight="bold", color="white" if usado else TINTA, zorder=4)
+    ax.text(0, 1.2, "frente (nariz)", ha="center", va="bottom", fontsize=13, color=TINTA_2)
+    ax.text(0, -1.12, "nuca", ha="center", va="top", fontsize=13, color=TINTA_2)
+    ax.text(-1.32, -0.45, "esquerda", ha="center", fontsize=13, color=TINTA_2, rotation=90)
+    ax.text(1.32, -0.45, "direita", ha="center", fontsize=13, color=TINTA_2, rotation=270)
+    ax.annotate("FP1-F7\n(o canal do\nenunciado)", xy=(-0.58, 0.79), xytext=(-1.42, 1.08), fontsize=13.5,
+                fontweight="bold", color=LARANJA, ha="center", va="center",
+                arrowprops=dict(arrowstyle="-", color=LARANJA, lw=1.5))
+    ax.set_xlim(-1.62, 1.45)
+    ax.set_ylim(-1.3, 1.35)
+    ax.set_title("21 canais = 21 ligações entre eletrodos vizinhos", loc="center", fontsize=16)
+
+    # painéis de texto
+    tx = fig.add_subplot(gs[1])
+    tx.axis("off")
+    tx.set_xlim(0, 1)
+    tx.set_ylim(0, 1)
+    blocos = [
+        ("1", "O que é um canal",
+         "A diferença de tensão entre dois eletrodos\nvizinhos (montagem bipolar). Ex.: FP1-F7."),
+        ("2", "Como ler o nome",
+         "Fp testa · F frontal · C central · T temporal\nP parietal · O nuca · ímpar = esquerda,\npar = direita, z = linha do meio"),
+        ("3", "Por que importa",
+         "A crise começa em um foco e aparece mais nos\ncanais perto dele. O FP1-F7 vê só a frente e o\nlado esquerdo da cabeça."),
+        ("4", "No projeto",
+         "Enunciado: um canal, o FP1-F7 (em laranja).\nExtensão: os 21 canais, com a média, o máximo,\no mínimo e o desvio-padrão de cada descritor."),
+    ]
+    y = 0.99
+    for n, tit, txt in blocos:
+        tx.text(0.0, y, n, ha="left", va="top", fontsize=14, fontweight="bold", color="white",
+                bbox=dict(boxstyle="circle,pad=0.3", facecolor=TINTA_2, edgecolor="none"))
+        tx.text(0.07, y + 0.003, tit, ha="left", va="top", fontsize=18, fontweight="bold", color=TINTA)
+        tx.text(0.07, y - 0.07, txt, ha="left", va="top", fontsize=16, color=TINTA, linespacing=1.35)
+        y -= 0.255
+    fig.suptitle("Os canais do EEG no CHB-MIT: eletrodos no sistema 10-20, um canal por par de vizinhos")
+    estilo.salvar(fig, DIR / "D11_canais_eeg.png")
+
+
+# ---------------------------------------------------------------------------
 # D10: por que a topologia falha no ML (tabelas do script 15)
 # ---------------------------------------------------------------------------
 
@@ -790,7 +874,7 @@ def main():
     estilo_didatico()
     DIR.mkdir(parents=True, exist_ok=True)
     import sys
-    quais = [a for a in sys.argv[1:] if a.startswith("D")] or ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"]
+    quais = [a for a in sys.argv[1:] if a.startswith("D")] or ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10", "D11"]
     if "D1" in quais:
         d1_como_ler()
     if "D2" in quais:
@@ -809,6 +893,8 @@ def main():
         print("  mapper do estudo de caso:", d8_mapper_como_funciona())
     if "D9" in quais:
         d9_mapper_chb01()
+    if "D11" in quais:
+        d11_canais()
     if "D10" in quais:
         d10_ml_por_que_falha()
 

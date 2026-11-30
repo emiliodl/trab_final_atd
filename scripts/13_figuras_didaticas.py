@@ -9,6 +9,7 @@
   D7_ml_como_foi_feito.png      tópico de ML: da janela ao alarme e como o modelo é testado
   D8_mapper_como_funciona.png   tópico Mapper: lente, cobertura, agrupamento e grafo
   D9_mapper_chb01.png           o Mapper nas 40 h do chb01: o grafo segue o estado, não a crise
+  D10_ml_por_que_falha.png      tópico de ML: modelos mais flexíveis e curva de aprendizado (tabelas do script 15)
 
 D1 a D3 usam sinais sintéticos e o estudo de caso (chb01, 7 gravações). D4 a D6 leem as
 tabelas dos scripts 11 e 12 (todas as gravações dos três pacientes).
@@ -574,6 +575,72 @@ def d7_ml():
 
 
 # ---------------------------------------------------------------------------
+# D10: por que a topologia falha no ML (tabelas do script 15)
+# ---------------------------------------------------------------------------
+
+def virgula(v, casas=2):
+    return f"{v:.{casas}f}".replace(".", ",")
+
+
+def d10_ml_por_que_falha():
+    mod = pd.read_csv(TAB / "15_ml_modelos.csv")
+    curva = pd.read_csv(TAB / "15_ml_curva_de_aprendizado.csv")
+    teto = pd.read_csv(TAB / "15_ml_teto_com_vazamento.csv").set_index("descritores").auroc
+    conj = [("topologia (15)", "Só topologia ($H_1$)", LARANJA),
+            ("clássico só forma (9)", "Clássico sem amplitude", AZUL),
+            ("clássico com amplitude (12)", "Clássico com amplitude", TINTA_2)]
+    modelos = ["regressão logística", "floresta aleatória", "gradient boosting"]
+
+    fig, (esq, dir_) = plt.subplots(1, 2, figsize=TAM, constrained_layout=True, gridspec_kw={"width_ratios": [1.15, 1]})
+
+    # --- esquerda: treino x teste para cada modelo, só topologia
+    topo = mod[mod.descritores == "topologia (15)"].set_index("modelo").loc[modelos]
+    ys = np.arange(len(modelos))[::-1]
+    for y, (nome, lin) in zip(ys, topo.iterrows()):
+        esq.plot([lin.auroc_teste_media, lin.auroc_treino_media], [y, y], color=EIXO, lw=3, zorder=1)
+        esq.scatter(lin.auroc_treino_media, y, s=260, facecolor=estilo.SUPERFICIE, edgecolor=LARANJA, linewidths=2.5,
+                    zorder=3)
+        esq.scatter(lin.auroc_teste_media, y, s=260, color=LARANJA, zorder=3)
+        esq.text(lin.auroc_treino_media, y + 0.24, f"treino {virgula(lin.auroc_treino_media)}", ha="center",
+                 fontsize=13.5, color=TINTA_2)
+        esq.text(lin.auroc_teste_media, y - 0.24, f"paciente novo {virgula(lin.auroc_teste_media)}", ha="center",
+                 va="top", fontsize=13.5, color=TINTA, fontweight="bold")
+    esq.axvline(0.5, color=MUDO, lw=1, ls="--")
+    esq.text(0.505, -0.72, "acaso", fontsize=13, color=MUDO, va="center")
+    esq.set_yticks(ys)
+    esq.set_yticklabels([m.replace("regressão logística", "regressão\nlogística").replace("floresta aleatória",
+                         "floresta\naleatória").replace("gradient boosting", "gradient\nboosting") for m in modelos])
+    esq.set_ylim(-0.85, len(modelos) - 0.35)
+    esq.set_xlim(0.45, 1.06)
+    esq.grid(axis="y", visible=False)
+    esq.set_xlabel("AUROC (média nos pacientes de teste)")
+    passo(esq, 1, "Modelo mais flexível? Decora o treino")
+
+    # --- direita: curva de aprendizado
+    for chave, rot, cor in conj:
+        c = curva[curva.descritores == chave].sort_values("fracao_ictais_treino")
+        x = c.fracao_ictais_treino.to_numpy() * 100
+        dir_.plot(x, c.auroc_teste_media, color=cor, lw=2.6, marker="o", ms=9)
+        dir_.text(103, c.auroc_teste_media.iloc[-1], f"{rot}  {virgula(c.auroc_teste_media.iloc[-1])}", fontsize=13.5,
+                  color=cor, va="center", fontweight="bold")
+    dir_.axhline(0.5, color=MUDO, lw=1, ls="--")
+    dir_.text(103, 0.5, "acaso", fontsize=13, color=MUDO, va="bottom")
+    dir_.set_xlim(5, 185)
+    dir_.set_xticks([10, 25, 50, 100])
+    dir_.set_xticklabels(["10 %", "25 %", "50 %", "100 %"])
+    dir_.set_ylim(0.45, 1.02)
+    dir_.set_xlabel("janelas de crise usadas no treino")
+    dir_.set_ylabel("AUROC no paciente novo")
+    dir_.grid(axis="x", visible=False)
+    passo(dir_, 2, "Mais dados? A curva quase não sobe")
+    dir_.text(8, 0.56, f"Teto com vazamento (janelas sorteadas, o cenário\nmais favorável): topologia {virgula(teto['topologia (15)'])}",
+              fontsize=13, color=TINTA_2, va="center", linespacing=1.3)
+
+    fig.suptitle("Tópico de ML: a topologia falha por falta de informação, não por modelo fraco nem por falta de dados")
+    estilo.salvar(fig, DIR / "D10_ml_por_que_falha.png")
+
+
+# ---------------------------------------------------------------------------
 # D8 e D9: o tópico Mapper
 # ---------------------------------------------------------------------------
 
@@ -723,7 +790,7 @@ def main():
     estilo_didatico()
     DIR.mkdir(parents=True, exist_ok=True)
     import sys
-    quais = [a for a in sys.argv[1:] if a.startswith("D")] or ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9"]
+    quais = [a for a in sys.argv[1:] if a.startswith("D")] or ["D1", "D2", "D3", "D4", "D5", "D6", "D7", "D8", "D9", "D10"]
     if "D1" in quais:
         d1_como_ler()
     if "D2" in quais:
@@ -742,6 +809,8 @@ def main():
         print("  mapper do estudo de caso:", d8_mapper_como_funciona())
     if "D9" in quais:
         d9_mapper_chb01()
+    if "D10" in quais:
+        d10_ml_por_que_falha()
 
 
 if __name__ == "__main__":
